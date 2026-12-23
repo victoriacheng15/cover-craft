@@ -1,6 +1,6 @@
 # Frontend Architecture
 
-The frontend is a **Next.js (App Router)** application that provides interactive creation workflows for single cover images, multi-slide carousels, and animated GIF slideshows. It is hosted on **Azure Web Apps (Linux F1 Tier)** and uses a **Proxy Layer** to communicate with the Azure Functions backend, ensuring the client remains decoupled from the serverless infrastructure.
+The frontend is a **Next.js (App Router)** application that provides interactive creation workflows for single cover images and multi-slide carousels. It is hosted on **Azure Web Apps (Linux F1 Tier)** and uses a **Proxy Layer** to communicate with the Azure Functions backend, ensuring the client remains decoupled from the serverless infrastructure.
 
 ## Core Tech Stack
 
@@ -14,34 +14,15 @@ The frontend is a **Next.js (App Router)** application that provides interactive
 
 ## System Architecture
 
-The frontend orchestrates three generation workflows: direct rendering for single image previews, polling-based retrieval for asynchronous carousel jobs, and synchronous rendering for animated GIF slideshows.
+The frontend orchestrates two generation workflows: direct rendering for single image previews and polling-based retrieval for asynchronous carousel jobs.
 
-```text
-┌──────────────────────────────────────────────────────────────────┐
-│                         Client Browser                           │
-└──────────────────────────────────────────────────────────────────┘
-         │                      │                      │
-         │ 1. Preview / GIF     │ 2. Submit Carousel   │ 3. Status
-         ▼                      ▼                      ▼
-┌──────────────────────────────────────────────────────────────────┐
-│                   Next.js Proxy Layer (BFF)                      │
-│            (Secures API keys and prevents CORS issues)           │
-└──────────────────────────────────────────────────────────────────┘
-         │                      │                      │
-         │ /generateImage,      │ /generateCarousel    │ /getJobStatus
-         │ /generateGif         ▼                      ▼
-         ▼             ┌──────────────────┐   ┌──────────────────┐
-┌──────────────────┐   │   Go Function    │   │   Go Function    │
-│   Go Function    │   │(CarouselProducer)│   │  (GetJobStatus)  │
-│(Image/GifRender) │   └──────────────────┘   └──────────────────┘
-└──────────────────┘
-```
+See the [system flow diagram](../../README.md#how-it-works) for an overview of cover and carousel generation.
 
 ## Architectural Patterns
 
 ### 1. The Proxy Pattern (BFF)
 
-All client requests to image generation, carousel compilation, animated GIF creation, analytics, or job status endpoints are handled by Next.js route handlers.
+All client requests to image generation, carousel compilation, analytics, or job status endpoints are handled by Next.js route handlers.
 
 - **Benefit:** Hides Azure Function host keys, prevents CORS issues, and allows for request/response transformation (e.g., error mapping) before reaching the client.
 
@@ -49,7 +30,6 @@ All client requests to image generation, carousel compilation, animated GIF crea
 
 - **Synchronous Single Cover:** The `useForm` hook triggers a direct request to `/api/generateImage` for instantaneous visual feedback and single-image downloads.
 - **Asynchronous Carousel Generation:** The `useCarouselForm` hook manages deck settings (aspect ratio, font, global colors) and per-slide content (title, subtitle vs. list, layout alignments), submits requests to `/api/generateCarousel`, receives a `jobId`, and polls `/api/jobStatus` until multi-page PDF and slide images are ready.
-- **Synchronous GIF Slideshow:** The `useGifForm` hook manages multi-slide configuration (2 to 10 slides), frame delays (1000ms to 3000ms), and calls `/api/generateGif` for real-time animated GIF rendering.
 
 ### 3. Progressive UI Updates & Canvas Parity
 
@@ -61,10 +41,9 @@ All client requests to image generation, carousel compilation, animated GIF crea
 
 | Type | Examples | Responsibility |
 | :--- | :--- | :--- |
-| **Pages** | `generate/page.tsx`, `generate/carousel/page.tsx`, `generate/slideshow/page.tsx`, `analytics/page.tsx` | Entry points for single cover, carousel generation, GIF slideshows, and telemetry dashboards. |
-| **Navigation** | `GenerationNav` | Contextual navigation bar to toggle between Single Cover, Carousel Builder, and GIF Slideshow modes. |
+| **Pages** | `generate/page.tsx`, `generate/carousel/page.tsx`, `analytics/page.tsx` | Entry points for single cover, carousel generation and telemetry dashboards. |
+| **Navigation** | `GenerationNav` | Contextual navigation bar to toggle between Single Cover and Carousel Builder modes. |
 | **Carousel UI** | `CarouselForm`, `CarouselFormControls`, `CarouselPreviewDisplay` | Filmstrip slide selector, subtitle vs bulleted list switcher, layout alignment, and live canvas preview. |
-| **GIF UI** | `GifForm`, `GifFormControls`, `GifSettingsControls`, `GifPreviewDisplay` | Slide list orchestration, frame delay sliders, and animated preview rendering. |
 | **Forms** | `CoverForm`, `FormField` | Encapsulates input logic, contrast validation, and single-image preview synchronization. |
 | **UI** | `Button`, `Card`, `Skeleton` | Stateless, reusable atoms styled with Tailwind. |
 
@@ -74,7 +53,6 @@ All client requests to image generation, carousel compilation, animated GIF crea
 | :--- | :--- | :--- |
 | `useForm` | `hooks/useForm.ts` | Orchestrates single-image state, preview synchronization, and download workflow. |
 | `useCarouselForm` | `hooks/useCarouselForm.ts` | Manages carousel deck configuration, slide addition/removal/reordering, canvas preview synchronization, and PDF job lifecycle. |
-| `useGifForm` | `hooks/useGifForm.ts` | Manages slide deck array state, slide reordering, delay controls, and GIF preview generation. |
 | `useContrastCheck` | `hooks/useContrastCheck.ts` | Performs debounced (300ms) WCAG AA compliance checks on color pairs. |
 | `useAnalytics` | `hooks/useAnalytics.ts` | Fetches aggregated telemetry reports and tracks client-side user events. |
 
@@ -96,6 +74,6 @@ interface CarouselJobState {
 
 ## Accessibility & Validation
 
-- **WCAG AA Enforced:** Generation buttons (Single Cover, Carousel Builder, and GIF Slideshow) are programmatically disabled unless contrast ratios meet the ≥ 4.5:1 threshold.
+- **WCAG AA Enforced:** Generation buttons (Single Cover and Carousel Builder) are programmatically disabled unless contrast ratios meet the ≥ 4.5:1 threshold.
 - **Live Regions:** Uses `aria-live="polite"` for carousel progress updates to ensure screen readers are notified of background job completion.
 - **Focus Management:** Ensures consistent keyboard navigation during slide switching and modal transitions.

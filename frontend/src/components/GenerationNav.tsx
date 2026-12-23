@@ -12,7 +12,6 @@ export function GenerationNav({
 	const modes = [
 		{ id: "single", label: "Single Cover", href: "/generate" },
 		{ id: "carousel", label: "Carousel Builder", href: "/generate/carousel" },
-		{ id: "gif", label: "GIF Slideshow", href: "/generate/slideshow" },
 	] as const;
 
 	return (
