@@ -223,11 +223,12 @@ export function FeaturePopularity({
 							Generation Format
 						</SectionTitle>
 						{(() => {
-							const formatItems = featurePopularity.formatDistribution || [
-								{ format: "Image Cover", count: 0 },
-								{ format: "GIF Slideshow", count: 0 },
-								{ format: "Carousel Deck", count: 0 },
-							];
+							const formatItems = (
+								featurePopularity.formatDistribution || [
+									{ format: "Image Cover", count: 0 },
+									{ format: "Carousel Deck", count: 0 },
+								]
+							).filter((item) => item.format !== "GIF Slideshow");
 							const totalFormats = formatItems.reduce(
 								(acc, curr) => acc + curr.count,
 								0,
@@ -398,63 +399,6 @@ export function FeaturePopularity({
 							</ResponsiveContainer>
 						);
 					})()}
-				</Card>
-			</div>
-
-			{/* Multi-Slide Slide Counts */}
-			<div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-6">
-				{/* Slide Count Distribution */}
-				<Card className="w-full min-w-0">
-					<SectionTitle as="h4" size="sm" className="mb-4">
-						Slide Count Distribution
-					</SectionTitle>
-					<ResponsiveContainer width="100%" height={300} minWidth={0}>
-						<BarChart
-							data={
-								featurePopularity.slideCountDistribution || [
-									{ range: "2 slides", count: 0 },
-									{ range: "3-4 slides", count: 0 },
-									{ range: "5+ slides", count: 0 },
-								]
-							}
-							margin={{ top: 16, right: 16, left: -16, bottom: 0 }}
-						>
-							<CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-							<XAxis dataKey="range" />
-							<YAxis allowDecimals={false} />
-							<Tooltip />
-							<Bar
-								dataKey="count"
-								fill="#8b5cf6"
-								radius={[6, 6, 0, 0]}
-								name="Generations"
-							/>
-						</BarChart>
-					</ResponsiveContainer>
-				</Card>
-
-				{/* Average Slide Count KPI */}
-				<Card className="w-full min-w-0 flex flex-col justify-between">
-					<div>
-						<SectionTitle as="h4" size="sm" className="mb-4">
-							Multi-Slide Complexity
-						</SectionTitle>
-						<div className="grid grid-cols-1 gap-4 mb-4">
-							<KPICard
-								title="Average Slides per Multi-Slide"
-								value={Number(
-									(featurePopularity.avgSlideCount || 0).toFixed(1),
-								)}
-								color="purple"
-							/>
-						</div>
-					</div>
-					<div className="p-3 bg-white rounded-xl border border-gray-100">
-						<p className="text-sm text-gray-600">
-							Captures multi-slide carousel and GIF engagement across 2 to 10
-							frame sequences.
-						</p>
-					</div>
 				</Card>
 			</div>
 

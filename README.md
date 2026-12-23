@@ -16,7 +16,7 @@ I built the interface with React, Next.js, and TypeScript, wrote the API and ima
 
 ## Why Cover Craft?
 
-When I finish a blog post, I want a quick way to create a cover or share the key points as a carousel. What started as a project on Azure has become part of how I publish and share my work.
+I built Cover Craft to quickly create cover images for my blog posts. Later, I added carousels so I could share the key points from those posts on social media. What started as a project on Azure has become part of how I publish and share my work.
 
 ## How It Works
 
